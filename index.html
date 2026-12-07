@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>امتحانك الذكي</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial;
+    background: #f0f4f8;
+    text-align: center;
+    padding: 20px;
+}
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+h1, h2 {
+    color: #183b56;
+}
+
+p {
+    font-size: 19px;
+}
+
+button {
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 18px;
+    margin: 7px;
+    cursor: pointer;
+}
+
+.start {
+    background: #2878a8;
+    color: white;
+}
+
+.answer {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    margin: 12px auto;
+    background: white;
+    border: 2px solid #2878a8;
+    color: #183b56;
+}
+
+.correct {
+    background: #16a34a !important;
+    color: white !important;
+    border-color: #16a34a !important;
+}
+
+.wrong {
+    background: #dc2626 !important;
+    color: white !important;
+    border-color: #dc2626 !important;
+}
+
+.next {
+    background: #183b56;
+    color: white;
+}
+
+#result {
+    font-weight: bold;
+    font-size: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- المقدمة -->
+<div id="intro" class="screen active">
+
+    <h1>امتحانك الذكي</h1>
+
+    <p>أهلاً بك في منصة الامتحانات الإلكترونية</p>
+
+    <p>اختبر معلوماتك في الصيغ الكيميائية</p>
+
+    <button class="start" onclick="startExam()">
+        ابدأ الامتحان
+    </button>
+
+</div>
+
+<!-- صفحة الامتحان -->
+<div id="exam" class="screen">
+
+    <h2>امتحان الصيغ الكيميائية</h2>
+
+    <p id="number"></p>
+
+    <h3 id="question"></h3>
+
+    <div id="answers"></div>
+
+    <p id="result"></p>
+
+    <button id="next" class="next"
+    onclick="nextQuestion()" style="display:none">
+        السؤال التالي
+    </button>
+
+</div>
+
+<!-- النتيجة النهائية -->
+<div id="finish" class="screen">
+
+    <h1>انتهى الامتحان 🎉</h1>
+
+    <h2 id="score"></h2>
+
+    <button class="start" onclick="location.reload()">
+        إعادة الامتحان
+    </button>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+q: "ما الصيغة الكيميائية للماء؟",
+a: ["H2O", "CO2", "NaCl", "O2"],
+c: 0
+},
+
+{
+q: "ما الصيغة الكيميائية لأكسيد الألومنيوم؟",
+a: ["AlO", "Al2O3", "AlO2", "Al2O"],
+c: 1
+},
+
+{
+q: "ما الصيغة الكيميائية لثاني أكسيد الكربون؟",
+a: ["CO", "C2O", "CO2", "CaO"],
+c: 2
+},
+
+{
+q: "ما الصيغة الكيميائية لكلوريد الصوديوم؟",
+a: ["NaCl", "NaOH", "KCl", "Na2O"],
+c: 0
+},
+
+{
+q: "ما الصيغة الكيميائية لأكسيد المغنيسيوم؟",
+a: ["MgCl2", "MgO", "Mg2O", "MgO2"],
+c: 1
+},
+
+{
+q: "ما الصيغة الكيميائية لكربونات الكالسيوم؟",
+a: ["CaO", "CaCl2", "CaCO3", "CaSO4"],
+c: 2
+},
+
+{
+q: "ما الصيغة الكيميائية لحمض الكبريتيك؟",
+a: ["HCl", "HNO3", "H2CO3", "H2SO4"],
+c: 3
+},
+
+{
+q: "ما الصيغة الكيميائية لهيدروكسيد الصوديوم؟",
+a: ["NaOH", "NaCl", "Na2SO4", "KOH"],
+c: 0
+},
+
+{
+q: "ما الصيغة الكيميائية للأمونيا؟",
+a: ["NH4", "NH3", "NO2", "N2O"],
+c: 1
+},
+
+{
+q: "ما الصيغة الكيميائية لنترات البوتاسيوم؟",
+a: ["KCl", "K2SO4", "KNO3", "KOH"],
+c: 2
+}
+
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => {
+        s.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+}
+
+function startExam() {
+    showScreen("exam");
+    showQuestion();
+}
+
+function showQuestion() {
+
+    answered = false;
+
+    document.getElementById("result").textContent = "";
+    document.getElementById("next").style.display = "none";
+
+    document.getElementById("number").textContent =
+        "السؤال " + (current + 1) + " من 10";
+
+    document.getElementById("question").textContent =
+        questions[current].q;
+
+    const box = document.getElementById("answers");
+    box.innerHTML = "";
+
+    questions[current].a.forEach((answer, index) => {
+
+        const btn = document.createElement("button");
+
+        btn.textContent = answer;
+        btn.className = "answer";
+
+        btn.onclick = function() {
+            checkAnswer(index, btn);
+        };
+
+        box.appendChild(btn);
+
+    });
+}
+
+function checkAnswer(index, button) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const correct = questions[current].c;
+
+    const buttons = document.querySelectorAll(".answer");
+
+    buttons.forEach((btn, i) => {
+        btn.disabled = true;
+
+        if (i === correct) {
+            btn.classList.add("correct");
+        }
+    });
+
+    if (index === correct) {
+
+        score++;
+
+        document.getElementById("result").textContent =
+            "إجابة صحيحة! ممتاز 🎉";
+
+    } else {
+
+        button.classList.add("wrong");
+
+        document.getElementById("result").textContent =
+            "إجابة خاطئة، الإجابة الصحيحة باللون الأخضر";
+
+    }
+
+    document.getElementById("next").style.display = "inline-block";
+
+    if (current === questions.length - 1) {
+        document.getElementById("next").textContent =
+            "عرض النتيجة";
+    }
+}
+
+function nextQuestion() {
+
+    current++;
+
+    if (current < questions.length) {
+
+        showQuestion();
+
+    } else {
+
+        showScreen("finish");
+
+        document.getElementById("score").textContent =
+            "درجتك: " + score + " من 10";
+
+    }
+}
+
+</script>
+
+</body>
+</html>
